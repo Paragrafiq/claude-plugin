@@ -38,7 +38,8 @@ the matter.
   `pending_change.effective_from: null`): the end of the current wording is then not known.
 - `wording_check` rests on the version history of the provisions. Where that history is missing, out of date or
   records a later change of unknown kind, the result is `not_checked`; `no_later_amendment_recorded` holds only to
-  `history_as_of`, and a decision may rest on a wording that changed before its own date.
+  `history_as_of`, and a decision may rest on a wording that changed before its own date. These states (`not_checked`,
+  `no_later_amendment_recorded`, `text_not_verified`, `unknown`) are not facts; only `certainty: confirmed` is.
 - The first wording of many acts in the database starts on the day of promulgation; before the act's effective date
   the text did not apply (`not_yet_effective`).
 - Only references marked as links in the official collection are followed; an exception written as a term without
