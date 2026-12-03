@@ -15,7 +15,7 @@
 /plugin install paragrafiq@paragrafiq-plugins
 ```
 
-**Konektor a nejlepší výsledky.** Postup připojení konektoru, nahrání skillu a větu do profilu najdete na https://www.paragrafiq.cz/mcp. Skill i konektor se nastavují zvlášť: skill se nepřidá sám s konektorem.
+**Konektor a nejlepší výsledky.** Postup připojení konektoru, nahrání skillu a větu do profilu najdete na https://www.paragrafiq.cz/chatgpt-claude. Skill i konektor se nastavují zvlášť: skill se nepřidá sám s konektorem.
 
 **Upozornění.** Skill ani konektor nenahrazují právní poradenství. Odpověď Clauda je jeho výklad ověřených zdrojů za podmínek, které uživatel uvedl.
 
@@ -34,7 +34,7 @@
 /plugin install paragrafiq@paragrafiq-plugins
 ```
 
-**Connector and best results.** How to connect the connector, upload the skill and use the profile sentence: https://www.paragrafiq.cz/mcp. The skill and the connector are set up separately: the skill is not added automatically with the connector.
+**Connector and best results.** How to connect the connector, upload the skill and use the profile sentence: https://www.paragrafiq.cz/chatgpt-claude. The skill and the connector are set up separately: the skill is not added automatically with the connector.
 
 **Disclaimer.** Neither the skill nor the connector replaces legal advice. Claude's answer is its explanation of verified sources, conditional on the facts the user provided.
 

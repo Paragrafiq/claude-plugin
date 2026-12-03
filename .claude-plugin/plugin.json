@@ -1,15 +1,18 @@
 {
   "name": "paragrafiq",
   "displayName": "Paragrafiq",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Czech law research for Claude: a skill that teaches Claude to verify Czech statutes and case law with the Paragrafiq connector.",
   "author": {
     "name": "Azonal Systems s.r.o.",
     "url": "https://www.paragrafiq.cz"
   },
-  "homepage": "https://www.paragrafiq.cz/mcp",
+  "homepage": "https://www.paragrafiq.cz/chatgpt-claude",
   "repository": "https://github.com/Paragrafiq/claude-plugin",
+  "documentationUrl": "https://www.paragrafiq.cz/chatgpt-claude",
+  "supportUrl": "https://www.paragrafiq.cz/kontakt",
   "privacyPolicyUrl": "https://www.paragrafiq.cz/soukromi",
+  "termsOfServiceUrl": "https://www.paragrafiq.cz/vop",
   "icon": ".claude-plugin/icon.png",
   "license": "MIT",
   "keywords": ["czech-law", "legal-research", "mcp", "paragrafiq"]
