@@ -56,5 +56,5 @@ make the remaining uncertainty visible. They do not make an answer free of error
 was not; do not claim "verified" for the whole answer or "no hallucinations".
 
 ## Personal data
-Decisions are returned only in their anonymised form and only when published on paragrafiq.cz. Do not try to
+Decisions are returned only in their anonymised form and only when published on the Paragrafiq website. Do not try to
 re-identify parties from the facts.

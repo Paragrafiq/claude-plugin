@@ -2,39 +2,17 @@
 
 ## Česky
 
-**Co to je.** Plugin pro Claude, který přidává skill `paragrafiq-legal-research`: návod, jak má Claude u otázek podle českého práva ověřovat znění zákonů a judikaturu pomocí nástrojů Paragrafiq, místo aby odpovídal z paměti. Součástí je i konfigurace konektoru Paragrafiq (MCP).
+**Co to je.** Plugin pro Claude se skillem `paragrafiq-legal-research`. Skill učí Clauda, aby u otázek podle českého práva ověřoval znění zákonů a judikaturu v nástrojích Paragrafiq, místo aby odpovídal z paměti. Plugin zároveň připojí konektor Paragrafiq, ze kterého Claude čte předpisy, jejich znění v čase, judikaturu a další české právní zdroje.
 
-**Co plugin obsahuje**
-- `skills/paragrafiq-legal-research/`: skill (`SKILL.md`) a podklady (`references/hranice.md`, `nastroje.md`, `postupy.md`);
-- `.mcp.json`: konfigurace konektoru Paragrafiq;
-- `.claude-plugin/plugin.json` a `.claude-plugin/marketplace.json`.
-
-**Jak plugin přidat (Claude Code)**
-```
-/plugin marketplace add Paragrafiq/claude-plugin
-/plugin install paragrafiq@paragrafiq-plugins
-```
-
-**Konektor a nejlepší výsledky.** Postup připojení konektoru, nahrání skillu a větu do profilu najdete na https://www.paragrafiq.cz/chatgpt-claude. Skill i konektor se nastavují zvlášť: skill se nepřidá sám s konektorem.
+**Co skill dělá.** Vede Clauda krok za krokem: najít předpis, přečíst přesné ustanovení ve znění podle data skutkového stavu, dohledat výjimky a přechodná ustanovení, ověřit rozhodnutí soudů z jejich vlastního textu a u každé citace uvést, odkud pochází. Co ověřit nešlo, Claude v odpovědi výslovně řekne.
 
 **Upozornění.** Skill ani konektor nenahrazují právní poradenství. Odpověď Clauda je jeho výklad ověřených zdrojů za podmínek, které uživatel uvedl.
 
 ## English
 
-**What it is.** A Claude plugin that adds the `paragrafiq-legal-research` skill: instructions that teach Claude to verify the text of Czech statutes and case law with the Paragrafiq tools instead of answering from memory. It also carries the Paragrafiq (MCP) connector configuration.
+**What it is.** A Claude plugin with the `paragrafiq-legal-research` skill. The skill teaches Claude to verify the text of Czech statutes and case law with the Paragrafiq tools instead of answering from memory. The plugin also connects the Paragrafiq connector, from which Claude reads Czech legislation, its wording over time, case law and other Czech legal sources.
 
-**What is inside**
-- `skills/paragrafiq-legal-research/`: the skill (`SKILL.md`) and its references (`references/hranice.md`, `nastroje.md`, `postupy.md`);
-- `.mcp.json`: Paragrafiq connector configuration;
-- `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
-
-**Install (Claude Code)**
-```
-/plugin marketplace add Paragrafiq/claude-plugin
-/plugin install paragrafiq@paragrafiq-plugins
-```
-
-**Connector and best results.** How to connect the connector, upload the skill and use the profile sentence: https://www.paragrafiq.cz/chatgpt-claude. The skill and the connector are set up separately: the skill is not added automatically with the connector.
+**What the skill does.** It guides Claude step by step: find the act, read the exact provision in the wording that applied on the date of the facts, look up exceptions and transitional provisions, verify court decisions from their own text, and state the origin of every citation. Whatever could not be verified, Claude says so in the answer.
 
 **Disclaimer.** Neither the skill nor the connector replaces legal advice. Claude's answer is its explanation of verified sources, conditional on the facts the user provided.
 
