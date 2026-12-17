@@ -20,16 +20,18 @@ the matter.
   Ask the user for them when they decide the answer (e.g. a non-entitlement bonus under an internal rule).
 
 ## Known gaps in the data
-- Lower courts and the Supreme Administrative Court (NSS) are covered only in part; NSS has about 7,000 decisions.
-  "No decision found" is not "no case law exists".
+- Lower courts are covered only in part; NS, ÚS, NSS, ÚOHS, and CJEU (SDEU) decisions are covered broadly, but
+  "No decision found" is never proof that no case law exists.
 - Links between decisions miss most citations by district and regional courts and many Constitutional Court
   annulments (2020-2024). `decisions_mentioning_in_text` can exceed the links.
 - Overruling recorded by a model and not reviewed is shown as `unconfirmed` only with a quote found in the text.
   A partial departure is visible only from the quote and `scope`.
 - Supreme Court decisions have no Sbírka number in the metadata; it is read from citing texts.
-- AI legal sentences (`[AI]`) are summaries; AI sentences written after 2026-08-07 are not searchable by meaning yet.
-- CJEU and ECtHR judgments are not in the database; only Czech decisions citing them are (search their texts by case
-  number and name).
+- AI legal sentences (`[AI]`) are summaries; new decisions get their meaning vector overnight.
+- ECtHR judgments are not in the database directly; only Czech decisions citing them are (search their texts by case
+  number and name). CJEU (SDEU) judgments, orders, and Advocate General opinions ARE in the database (searchable by
+  case number, ECLI, CELEX, party name, meaning, and words via `courts: ["SDEU"]` or an EU act in `act`; Czech text
+  where EUR-Lex has one, otherwise English).
 - Amendment records are missing for many amendments (all of 2026 and some older ones): `amending_acts: "unknown"`
   means the record is missing, not that there was no amendment. The text comparison covers every wording stored in the
   database; the earliest stored wording may be later than the act's origin.
