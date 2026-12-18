@@ -1,12 +1,7 @@
 # Tools and their inputs
 
 Every tool of the Paragrafiq set with the inputs it accepts. `as_of` is a date `YYYY-MM-DD`; where it is optional it
-defaults to today, which is not the date of the facts for a past event: pass the date of the facts. `find_czech_law_act`,
-`read_czech_law_provision`, `get_czech_law_provision_context`, `search_czech_law_in_act`, `get_czech_law_referring_provisions`
-and `get_czech_law_transitional_provisions` also take a year `YYYY` or a month `YYYY-MM`: the wording is read on the last
-day of that period (today at most for the current one) and `requested_date` is that day; `requested_period` names the
-period where the tool returns it (`get_czech_law_transitional_provisions` without `amending_act` does not). The other
-tools, `find_czech_law_provisions` included, need a day and reject a year or month as invalid input. Optional
+defaults to today, which is not the date of the facts for a past event: pass the date of the facts. Optional
 inputs may be omitted or `null`. How to continue a result that has more parts is in `SKILL.md` ("Long results").
 
 ## Acts and provisions
@@ -23,9 +18,9 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
 
 ## Decisions
 - `find_czech_case_law_decision`: required `ref`
-- `find_czech_case_law_by_question`: required `query`; optional `terms`, `courts`, `since`, `act`, `provision`, `include_ag_opinions`, `limit`
-- `search_czech_case_law`: required `query`; optional `courts`, `since`, `act`, `provision`, `include_ag_opinions`, `limit`
-- `read_czech_case_law_passages`: required `case_id`; optional `words`, `radius`, `max_hits`, `paragraphs`, `lang`
+- `find_czech_case_law_by_question`: required `query`; optional `terms`, `courts`, `since`, `act`, `provision`, `limit`
+- `search_czech_case_law`: required `query`; optional `courts`, `since`, `act`, `provision`, `limit`
+- `read_czech_case_law_passages`: required `case_id`, `words`; optional `radius`, `max_hits`
 - `get_czech_case_law_treatment`: required `case_id`; optional `since`, `limit`
 
 ## Reasons of bills and authority guidance
@@ -46,8 +41,3 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
   are described in step 6 of `SKILL.md`; `mentions` is a provision of the target act.
 - `read_czech_case_law_passages` and `get_czech_case_law_treatment` take the `case_id` returned by `find_czech_case_law_decision`, `find_czech_case_law_by_question` or
   `search_czech_case_law`.
-- CJEU (SDEU) case law is in the same five decision tools. `find_czech_case_law_decision` takes a CJEU case number, an ECLI,
-  CELEX ("62018CJ0679") or a case name ("Schrems"); `courts` `["SDEU"]` (or `SDEU-SD`, `SDEU-T`; `["all"]` for Czech courts and SDEU)
-  or an EU act in `act` searches CJEU decisions; their `case_id` starts with `sdeu` followed by a colon. `read_czech_case_law_passages` needs `words` for
-  Czech decisions; for a CJEU decision `paragraphs` ("40-55", "operative_part") may replace them and `lang` picks Czech or English.
-  `include_ag_opinions` adds Advocate General opinions, which are not binding.
