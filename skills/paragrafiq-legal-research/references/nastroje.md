@@ -1,10 +1,7 @@
 # Tools and their inputs
 
 Every tool of the Paragrafiq set with the inputs it accepts. `as_of` is a date `YYYY-MM-DD`; where it is optional it
-defaults to today, which is not the date of the facts for a past event: pass the date of the facts. In
-`find_czech_law_act`, `read_czech_law_provision`, `get_czech_law_provision_context`, `search_czech_law_in_act`,
-`get_czech_law_referring_provisions` and `get_czech_law_transitional_provisions` `as_of` may also be a year `YYYY` or a
-month `YYYY-MM` (step 3 of `SKILL.md` says how it is read); the other tools need a day. Optional
+defaults to today, which is not the date of the facts for a past event: pass the date of the facts. Optional
 inputs may be omitted or `null`. How to continue a result that has more parts is in `SKILL.md` ("Long results").
 
 ## Acts and provisions
