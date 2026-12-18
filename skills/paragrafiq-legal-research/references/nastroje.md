@@ -1,7 +1,12 @@
 # Tools and their inputs
 
 Every tool of the Paragrafiq set with the inputs it accepts. `as_of` is a date `YYYY-MM-DD`; where it is optional it
-defaults to today, which is not the date of the facts for a past event: pass the date of the facts. Optional
+defaults to today, which is not the date of the facts for a past event: pass the date of the facts. `find_czech_law_act`,
+`read_czech_law_provision`, `get_czech_law_provision_context`, `search_czech_law_in_act`, `get_czech_law_referring_provisions`
+and `get_czech_law_transitional_provisions` also take a year `YYYY` or a month `YYYY-MM`: the wording is read on the last
+day of that period (today at most for the current one) and `requested_date` is that day; `requested_period` names the
+period where the tool returns it (`get_czech_law_transitional_provisions` without `amending_act` does not). The other
+tools, `find_czech_law_provisions` included, need a day and reject a year or month as invalid input. Optional
 inputs may be omitted or `null`. How to continue a result that has more parts is in `SKILL.md` ("Long results").
 
 ## Acts and provisions
@@ -18,9 +23,9 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
 
 ## Decisions
 - `find_czech_case_law_decision`: required `ref`
-- `find_czech_case_law_by_question`: required `query`; optional `terms`, `courts`, `since`, `act`, `provision`, `limit`
-- `search_czech_case_law`: required `query`; optional `courts`, `since`, `act`, `provision`, `limit`
-- `read_czech_case_law_passages`: required `case_id`, `words`; optional `radius`, `max_hits`
+- `find_czech_case_law_by_question`: required `query`; optional `terms`, `courts`, `since`, `act`, `provision`, `include_ag_opinions`, `limit`
+- `search_czech_case_law`: required `query`; optional `courts`, `since`, `act`, `provision`, `include_ag_opinions`, `limit`
+- `read_czech_case_law_passages`: required `case_id`; optional `words`, `radius`, `max_hits`, `paragraphs`, `lang`
 - `get_czech_case_law_treatment`: required `case_id`; optional `since`, `limit`
 
 ## Reasons of bills and authority guidance
