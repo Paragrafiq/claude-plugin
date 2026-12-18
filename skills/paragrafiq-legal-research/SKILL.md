@@ -52,7 +52,11 @@ These checks override "stop when the sources answer the question". Each applies 
    ("okamžité zrušení pracovního poměru", "započtení na dědický podíl", "bezúplatný příjem"). Treat it as a guess
    to be checked, never as an answer. An act or paragraph recalled from memory is only a search lead until it is opened.
 2. **Find the act** - `find_czech_law_act`. Use the returned `act_iri` in every later call. If `certain` is false, read the `note` and
-   choose by number, title and `in_force_on_date` for the date of the facts, not by position; if that does not settle it,
+   choose by number, title and `in_force_on_date` for the date of the facts (pass it as `as_of`; a year `YYYY` or month
+   `YYYY-MM` is checked on the last day of that period, today at most for the current one; without `as_of`, a year in
+   `query` such as "v roce 2012" sets the period, and `requested_date` / `requested_period` show what was used), not by
+   position. A candidate's `note` may name later or earlier acts on the same subject: for facts outside the act's time,
+   check those too. If that does not settle it,
    ask the user. Reading tools read only a certain act, so pass the chosen act's `act_iri` or number. `citation_status` says how
    the citation was resolved: `found`, `ambiguous` (several acts match, or one act matched without certainty; you choose), `unknown_act` (a name or abbreviation with no match) or `valid_format_not_in_corpus` (a well-formed
    number/year or CELEX that the database does not hold). When the citation included a provision, `provision_check`
@@ -64,19 +68,35 @@ These checks override "stop when the sources answer the question". Each applies 
    `find_czech_law_act` returns no candidate and `citation_note` says so; the number is not replaced by another act. When no act is known yet, or to check whether a second act also applies, search with
    `find_czech_law_provisions` using Czech legal terms as statutes word them: its candidates are leads grouped by act,
    to be opened with `read_czech_law_provision`, not verified law. It searches today's wording; a past `as_of`
-   only adds a note. `acts` narrows that search to the listed acts: an act that
+   only adds a note, and its `as_of` must be a day `YYYY-MM-DD` (a year or month is rejected as invalid input). `acts` narrows that search to the listed acts: an act that
    applies but is not listed (the Charter and the GDPR included) is left out, and `acts_filter_excludes` in
    the warnings names what the filter left out.
 3. **Read the wording at the date of the facts** - `read_czech_law_provision` with `as_of` = the date that matters
-   (the act, the delivery, the decision). Read the whole paragraph, not one subsection: a request for a subsection or letter returns only that part, and
+   (the act, the delivery, the decision). When the user gives only a year or a month ("in 1990", "in March 2015"), pass
+   `as_of` as `YYYY` or `YYYY-MM`: the wording is read on the last day of that period (today at most for the current one),
+   `requested_date` is that day and `requested_period` the period. That day is only the day the text was read for, never
+   the date of the facts: say "the wording valid at the end of 1990", not "on 31 December 1990 the facts…".
+   `wording_summary` (Czech acts only; absent for EU acts and for rare long-suffix provisions) is one sentence on the text
+   read: the day it was read for, from when and until when this text applied, whether it changed within the requested
+   period, that it applies only from a day inside the period (before that day there was no such text, or a different
+   one), a repeal of the provision or of the act (also a repeal that comes only after that day), that it was not yet in
+   force, and days on which the text may have changed but could not be compared. State in the answer the period, the
+   day read and the days this text applied; when the text changed or started within the period, say that facts earlier
+   in the period may fall under an earlier text or under no such rule, and read the earlier text as `next` says before
+   answering for them. A day after today gives the latest wording the database holds for that day, including amendments
+   already approved to take effect by then; amendments approved later are not included, so it is never certain future
+   law: say that it is the state known today (the same holds for `in_force_on_date` of `find_czech_law_act` on a future
+   day). The `url` of a provision read for a day other than today, and the `url` in its `related_provisions`, open the
+   wording of that day (for a repealed provision the day before the repeal, for one not yet in force its first day). Read the whole paragraph, not one subsection: a request for a subsection or letter returns only that part, and
    `paragraph_outline` lists the other subsections. A text longer than one response comes in pages (see "Long results"
    below). Look at:
    - for an EU act (CELEX) `validity_status`: the validity of an EU act is taken from CELLAR (Publications Office of the EU) and `validity_status` says what is known (`in_force`, `not_in_force`, `not_yet_in_force`, `not_yet_adopted`), together with `validity_note` and `validity_warnings`; read the note (an amending act is not in force as a separate act, a partial or deferred repeal is a warning, not a repeal); `repeal_date` is often null for a repealed act when the repealing provision could not be read, so rely on `end_reason` and `validity_note`, not on the presence of `repeal_date`. `unverified` means CELLAR has no usable record (or the date lies outside what it can answer): say so, point to EUR-Lex and never conclude "in force" or "repealed" from it; `version_valid_to` is not given for an EU act;
    - the version stamp: `version_iri` (the wording read), `version_valid_from` / `version_valid_to` (the days that
      wording of the whole act is valid; `null` = no later wording in the database; omitted, with
      `version_valid_to_note`, = a later wording is approved but its date is not set or could not be determined, so
-     it is not "the last wording"), `requested_date` (the day you asked for; `requested_date_source` says `given` or
-     `default_today`) and `data_as_of` (the last day any act data were written to the database, not the last update of
+     it is not "the last wording"), `requested_date` (the day the text was read for; `requested_period` names a
+     year or month given as a period; `requested_date_source` is `period_end` for a period, and in
+     `read_czech_law_provision` otherwise `given` or `default_today`) and `data_as_of` (the last day any act data were written to the database, not the last update of
      that act; for `find_czech_law_provisions` the day its search index was checked: a lower bound of freshness, not a
      guarantee that nothing newer exists). `version_note` appears when the wording returned does not
      apply on the requested day (no wording valid that day, a repealed act, a date after today): read it before using
@@ -84,7 +104,8 @@ These checks override "stop when the sources answer the question". Each applies 
      the reason `only_never_effective` means that the act exists but none of its wordings was ever in effect, so there is
      no text to read for any date. The same stamp is on the other tools that return statute text (`find_czech_law_definition`,
      `get_czech_law_general_rules`, `get_czech_law_provision_context`, `search_czech_law_in_act`, `get_czech_law_referring_provisions`, `get_czech_law_provision_history` (read for
-     today), `find_czech_law_provisions` (per act)); `find_czech_law_act` gives `requested_date` and `data_as_of`;
+     today), `find_czech_law_provisions` (per act), `get_czech_law_transitional_provisions`); `find_czech_law_act` gives
+     `requested_date` and `data_as_of`, and `requested_period` when a period was used;
    - `text_valid_from` / `text_next_change` (this provision's own text), not `version_valid_from` (the whole act);
    - `pending_change`: an approved change of this provision that is not yet in force (`effective_from`; `change` =
      `text_changed`, `text_changed_punctuation_only`, `repealed` or `inserted`; `act` = the amending act, or `null`
@@ -103,6 +124,19 @@ These checks override "stop when the sources answer the question". Each applies 
      `text_change_unconfirmed` (also in `get_czech_law_provision_history`) names dates where the text may have changed
      but the wordings could not be compared: they are not counted in `text_valid_from`, `text_next_change` or the
      history. Read the provision `as_of` such a date before relying on the text across it;
+   - Czech acts only (for an EU act see `validity_status`): `provision_repealed_from`: the provision was repealed (or its
+     act was) with effect from that day; the text returned is its last wording, which applied until the day before.
+     `provision_effective_from`: the provision is approved but not yet in force on `requested_date`; the text applies only
+     from that day. Neither text is the law of `requested_date`: never quote it as such, and state the field next to the
+     quotation. A provision not yet in force whose start day is not known has only `provision_status` `notYetEffective`
+     and the warning `not_yet_effective`; these mean the same;
+   - `next` for a past day (Czech acts): when this provision's text changed after `requested_date` and up to today, it
+     names the dates of those changes, the amending act(s) of the first change when they are recorded, and points to
+     `get_czech_law_transitional_provisions` (with `target_act` and `mentions`): whether facts of that day stay under the
+     earlier text is decided there, not by the date alone (changes approved for later days are in `pending_change`). When
+     the act itself did not yet apply on that day, `next` says so, names any recorded earlier act(s) on the subject and
+     the transitional provisions of the new act; find the Czech law then in force with `find_czech_law_act` and the same
+     `as_of` (a missing name of an earlier act does not mean there was none);
    - `body_hash`: a fingerprint of the provision's legal text (without labels, headings and footnote numbers). The same
      `body_hash` at two dates means the same text; compare wordings by it, not by the raw text;
    - `links_out` (where the provision refers: other paragraphs, other acts, EU acts, footnotes).
@@ -369,8 +403,10 @@ See `references/nastroje.md` for every tool with the inputs it accepts.
 
 See `references/hranice.md`. In short: no commentaries or articles (do not write "according to the commentary");
 no client documents or internal rules (collective agreements, internal wage rules - ask the user);
-no CJEU or ECtHR judgments themselves (only how Czech courts cite them); the database holds only part of lower-court
-and NSS decisions. The answer explains the law on the facts the user stated; it is not advice from an attorney who
+no ECtHR judgments themselves (only how Czech courts cite them; CJEU / SDEU judgments and Advocate General opinions
+ARE in the database via `courts: ["SDEU"]` or an EU act in `act`); the database holds only part of lower-court
+decisions (NS, ÚS, NSS, ÚOHS, and CJEU are covered; authority guidance also includes ČAK bar rules and tax and accounting
+guidance). The answer explains the law on the facts the user stated; it is not advice from an attorney who
 has taken on the matter.
 
 ## Answer format for a professional reader
@@ -378,7 +414,9 @@ has taken on the matter.
 1. The direct answer first, including the date it is valid for.
 2. Conditions and variants (a table works well), each with its provision.
 3. The exact provisions quoted in Czech with their `url`, the wording (`version_iri`, `version_valid_from`) and
-   `requested_date`; a `pending_change` or a `version_note` that applies is stated next to the quotation.
+   `requested_date` (with `requested_period` when a year or month was asked); a `pending_change`, a `version_note`,
+   `provision_repealed_from`, `provision_effective_from` or `not_yet_effective` that applies is stated next to the
+   quotation.
 4. Case law with docket, date, what it decided (from the passage, not only the legal sentence) and whether it is still
    followed (with the citing decision).
 5. What is uncertain or could change the conclusion, and what was not verified.
