@@ -48,6 +48,6 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
   `search_czech_case_law`.
 - CJEU (SDEU) case law is in the same five decision tools. `find_czech_case_law_decision` takes a CJEU case number, an ECLI,
   CELEX ("62018CJ0679") or a case name ("Schrems"); `courts` `["SDEU"]` (or `SDEU-SD`, `SDEU-T`; `["all"]` for Czech courts and SDEU)
-  or an EU act in `act` searches CJEU decisions; their `case_id` starts with `sdeu:`. `read_czech_case_law_passages` needs `words` for
+  or an EU act in `act` searches CJEU decisions; their `case_id` starts with `sdeu` followed by a colon. `read_czech_case_law_passages` needs `words` for
   Czech decisions; for a CJEU decision `paragraphs` ("40-55", "operative_part") may replace them and `lang` picks Czech or English.
   `include_ag_opinions` adds Advocate General opinions, which are not binding.
