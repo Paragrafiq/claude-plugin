@@ -405,7 +405,7 @@ See `references/hranice.md`. In short: no commentaries or articles (do not write
 no client documents or internal rules (collective agreements, internal wage rules - ask the user);
 no ECtHR judgments themselves (only how Czech courts cite them; CJEU / SDEU judgments and Advocate General opinions
 ARE in the database via `courts: ["SDEU"]` or an EU act in `act`); the database holds only part of lower-court
-decisions (NS, ÚS, NSS, ÚOHS, and CJEU are covered; authority guidance also includes ČAK bar rules and tax/accounting
+decisions (NS, ÚS, NSS, ÚOHS, and CJEU are covered; authority guidance also includes ČAK bar rules and tax and accounting
 guidance). The answer explains the law on the facts the user stated; it is not advice from an attorney who
 has taken on the matter.
 

@@ -46,7 +46,7 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
   are described in step 6 of `SKILL.md`; `mentions` is a provision of the target act.
 - `read_czech_case_law_passages` and `get_czech_case_law_treatment` take the `case_id` returned by `find_czech_case_law_decision`, `find_czech_case_law_by_question` or
   `search_czech_case_law`.
-- CJEU (SDEU) case law is in the same five decision tools. `find_czech_case_law_decision` takes a case number ("C-679/18"), ECLI:EU,
+- CJEU (SDEU) case law is in the same five decision tools. `find_czech_case_law_decision` takes a CJEU case number, an ECLI,
   CELEX ("62018CJ0679") or a case name ("Schrems"); `courts` `["SDEU"]` (or `SDEU-SD`, `SDEU-T`; `["all"]` for Czech courts and SDEU)
   or an EU act in `act` searches CJEU decisions; their `case_id` starts with `sdeu:`. `read_czech_case_law_passages` needs `words` for
   Czech decisions; for a CJEU decision `paragraphs` ("40-55", "operative_part") may replace them and `lang` picks Czech or English.
