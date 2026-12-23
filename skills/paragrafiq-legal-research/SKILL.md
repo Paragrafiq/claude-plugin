@@ -156,6 +156,9 @@ These checks override "stop when the sources answer the question". Each applies 
    each change and the amending act (or "unknown" - the amendment record is missing, which is not "no amendment"). A recorded change does not say
    which wording governs earlier facts: continue with step 6. A paragraph that only moved to another number is returned as `renumbered` (`renumbered_from` / `renumbered_to`),
    not as a change of text; follow the old text under the new number before saying that the rule changed.
+   For a timeline of a whole paragraph, `detail: "overview"` lists the dates, kinds of change and amending acts fast, with
+   the dates on which to read the wording before and after each change; it is navigation only, so read that wording before relying on it.
+   For the wording on one known date, read the provision directly.
    An amount or a deadline is computed, not estimated: `calculate_czech_statutory_interest_and_deadlines` returns statutory default interest, a deadline in days or
    months moved off weekends and Czech public holidays, and the income-tax filing deadlines, each with its legal basis and exceptions.
    The public holidays are those valid on the date the deadline falls on (from 1 January 1990; Good Friday only from 2016). Before
@@ -163,6 +166,11 @@ These checks override "stop when the sources answer the question". Each applies 
    Every date and amount you pass to it that the user did not give is an assumption of yours (check 8 below).
    Not every client offers `calculate_czech_statutory_interest_and_deadlines`; when it is not available, compute from the statutory rule and say that
    the figure was not computed by the tool.
+   The day of service (doručení) of a document and a deadline running from it come from `calculate_czech_delivery_and_deadline`: pass the events
+   as the user gave them (delivery to the data box, login, deposit at the post office, pickup), not a delivery day you worked out, and the period in
+   the unit the law states. Derived amounts, totals, caps and days between two dates come from `calculate_czech_amounts_and_intervals`, with dependent
+   steps in one call. Not every client offers `calculate_czech_delivery_and_deadline`. Not every client offers `calculate_czech_amounts_and_intervals`; when they are not
+   available, compute from the statutory rule and say that the figure was not computed by the tool.
 6. **Transitional provisions** - `get_czech_law_transitional_provisions` has three modes:
    - `amending_act` with `target_act` and `mentions` = the provision: the transitional points of that amending act
      for the part that changes the target act. It marks the points that mention the provision directly or through
@@ -232,9 +240,11 @@ These checks override "stop when the sources answer the question". Each applies 
 
    When the statute directly and unambiguously answers a simple question, case law need not be searched mechanically;
    the answer must then say that case law was not checked.
-9. **Read the decision, not just the legal sentence** - `read_czech_case_law_passages` with the key words. Use passages in zone
-   `zaver_soudu_odhad` or `pravni_veta`. A passage in `rekapitulace_odhad` is a party's argument or a lower court; in
-   `nezname` the boundary was not found - read more before citing it as the court's view.
+9. **Read the decision, not just the legal sentence** - `read_czech_case_law_passages` with the key words; for a long decision
+   start with `view: "overview"` (operative part, map of sections and points, the court's last points). The zone comes from
+   the decision's section headings: `court` is the court's assessment section (it can still quote a party), `parties` and
+   `facts_and_procedure` are not the court's conclusion, and in `nezname` the speaker is not determined - read more before
+   citing it as the court's view. Read on with `paragraphs` or `cursor`; what was not read is listed as not read.
     A decision applies the wording valid when its facts occurred, unless a transitional provision says otherwise; the
     decision often names it ("ve znění účinném do …"). Before you state its rule as the rule today, read the history of
     the provision it applied (`get_czech_law_provision_history`) and compare the dates of change with the period of its facts; the

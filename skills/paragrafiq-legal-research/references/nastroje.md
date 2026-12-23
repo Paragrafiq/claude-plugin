@@ -6,11 +6,11 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
 
 ## Acts and provisions
 - `find_czech_law_act`: required `query`; optional `as_of`
-- `read_czech_law_provision`: required `act`, `provision`; optional `as_of`, `offset`
+- `read_czech_law_provision`: required `act`, `provision`; optional `as_of`, `offset`, `focus`
 - `get_czech_law_provision_context`: required `act`, `paragraph`; optional `as_of`
 - `search_czech_law_in_act`: required `act`; optional `words`, `preset`, `as_of`, `par_from`, `par_to`
 - `get_czech_law_referring_provisions`: required `act`, `provision`; optional `as_of`, `scope`, `offset`
-- `get_czech_law_provision_history`: required `act`, `provision`; optional `from`, `to`, `offset`
+- `get_czech_law_provision_history`: required `act`, `provision`; optional `from`, `to`, `offset`, `detail`
 - `get_czech_law_transitional_provisions`: optional `amending_act`, `target_act`, `act`, `as_of`, `mentions`, `offset`
 - `get_czech_law_general_rules`: optional `topic`, `as_of`
 - `find_czech_law_definition`: required `term`; optional `act`, `as_of`, `offset`
@@ -20,8 +20,8 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
 - `find_czech_case_law_decision`: required `ref`
 - `find_czech_case_law_by_question`: required `query`; optional `terms`, `courts`, `since`, `act`, `provision`, `include_ag_opinions`, `limit`
 - `search_czech_case_law`: required `query`; optional `courts`, `since`, `act`, `provision`, `include_ag_opinions`, `limit`
-- `read_czech_case_law_passages`: required `case_id`; optional `words`, `radius`, `max_hits`, `paragraphs`, `lang`
-- `get_czech_case_law_treatment`: required `case_id`; optional `since`, `limit`
+- `read_czech_case_law_passages`: required `case_id`; optional `words`, `radius`, `max_hits`, `view`, `cursor`, `paragraphs`, `lang`
+- `get_czech_case_law_treatment`: required `case_id`; optional `since`, `courts`, `limit`
 
 ## Reasons of bills and authority guidance
 - `find_czech_explanatory_report`: optional `query`, `act`, `provision`, `as_of`, `limit`, `offset`
@@ -31,6 +31,8 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
 
 ## Calculation
 - `calculate_czech_statutory_interest_and_deadlines`: required `calculation`; optional `principal`, `dueDate`, `paidDate`, `asOfDate`, `startDate`, `months`, `days`, `taxYear`
+- `calculate_czech_delivery_and_deadline`: required `procedure`, `method`; optional `deliveredToBoxOn`, `loginOn`, `loginStatus`, `depositedOn`, `readyForPickupOn`, `pickedUpOn`, `pickupStatus`, `deliveryDate`, `documentType`, `substituteDeliveryExcluded`, `proceedingsStartedOn`, `periodValue`, `periodUnit`, `noShiftBasis`
+- `calculate_czech_amounts_and_intervals`: required `steps`
 
 ## Notes on inputs
 - `act` accepts the `act_iri` returned by `find_czech_law_act`, the number ("121/2000 Sb.") or a name or abbreviation.
@@ -43,6 +45,7 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
   `search_czech_case_law`.
 - CJEU (SDEU) case law is in the same five decision tools. `find_czech_case_law_decision` takes a CJEU case number, an ECLI,
   CELEX ("62018CJ0679") or a case name ("Schrems"); `courts` `["SDEU"]` (or `SDEU-SD`, `SDEU-T`; `["all"]` for Czech courts and SDEU)
-  or an EU act in `act` searches CJEU decisions; their `case_id` starts with `sdeu` followed by a colon. `read_czech_case_law_passages` needs `words` for
-  Czech decisions; for a CJEU decision `paragraphs` ("40-55", "operative_part") may replace them and `lang` picks Czech or English.
+  or an EU act in `act` searches CJEU decisions; their `case_id` starts with `sdeu` followed by a colon. `read_czech_case_law_passages` needs `words`,
+  `paragraphs`, `view` ("overview": operative part, map of sections and points with their zone, the court's last points) or `cursor`
+  (continuous reading) for Czech decisions; for a CJEU decision `paragraphs` ("40-55", "operative_part") may replace them and `lang` picks Czech or English.
   `include_ag_opinions` adds Advocate General opinions, which are not binding.
