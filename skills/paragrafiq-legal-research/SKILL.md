@@ -51,7 +51,8 @@ These checks override "stop when the sources answer the question". Each applies 
 1. **Hypothesis.** From your own knowledge, name the act, the paragraph and the legal term for the issue
    ("okamžité zrušení pracovního poměru", "započtení na dědický podíl", "bezúplatný příjem"). Treat it as a guess
    to be checked, never as an answer. An act or paragraph recalled from memory is only a search lead until it is opened.
-2. **Find the act** - `find_czech_law_act`. Use the returned `act_iri` in every later call. If `certain` is false, read the `note` and
+2. **Find the act** - `find_czech_law_act`, by number or name; when you know only the subject, write it in 3 to 8 Czech terms as
+   statutes word them, not in the user's words. Use the returned `act_iri` in every later call. If `certain` is false, read the `note` and
    choose by number, title and `in_force_on_date` for the date of the facts (pass it as `as_of`; a year `YYYY` or month
    `YYYY-MM` is checked on the last day of that period, today at most for the current one; without `as_of`, a year in
    `query` such as "v roce 2012" sets the period, and `requested_date` / `requested_period` show what was used), not by
@@ -71,6 +72,13 @@ These checks override "stop when the sources answer the question". Each applies 
    only adds a note, and its `as_of` must be a day `YYYY-MM-DD` (a year or month is rejected as invalid input). `acts` narrows that search to the listed acts: an act that
    applies but is not listed (the Charter and the GDPR included) is left out, and `acts_filter_excludes` in
    the warnings names what the filter left out.
+   For implementing decrees, the Czech law behind an EU directive, or the structure of an act, call it with `include` (`implementing_acts`, `transpositions`, `outline`).
+   Check `status` at the date of the facts, and name as the act that implements a directive only one with `role: implementing`.
+   `find_czech_law_provisions` lists matching annexes in `annexes`, apart from the paragraphs: an annex often holds the limits, rates or lists
+   the paragraphs point to, so read it whole when it may answer the question.
+   **International treaties.** The same search lists treaties that may apply in `treaties`. The database holds a treaty only as it was promulgated,
+   without a consolidated wording, so wherever a result carries `treaty`: read the acts in `later_acts` first, tell the user what `notice` says, and never
+   state that the treaty text or an amount in it is current. For which states it is in force is not in the database. A treaty absent from the search is not evidence that none applies.
 3. **Read the wording at the date of the facts** - `read_czech_law_provision` with `as_of` = the date that matters
    (the act, the delivery, the decision). When the user gives only a year or a month ("in 1990", "in March 2015"), pass
    `as_of` as `YYYY` or `YYYY-MM`: the wording is read on the last day of that period (today at most for the current one),
@@ -118,7 +126,8 @@ These checks override "stop when the sources answer the question". Each applies 
      read with `as_of` = the day before `text_valid_from`. Punctuation-only changes are not counted, and an absent
      field means only that no earlier substantive wording is recorded among the stored wordings;
    - `provision_status` (`inForce`, `notYetEffective`, `repealed`) and `warnings` (`act_repealed`, `not_yet_effective`,
-     `part_not_yet_effective`, `promulgated_wording`, `ambiguous_path`). A part that takes effect later is named in
+     `part_not_yet_effective`, `promulgated_wording`, `ambiguous_path`). `amount_set_elsewhere` means another act (a yearly
+     decree or notice) sets an amount under this provision for that day (`amounts_set_elsewhere`); an amount in `text` may be only the original one, so check there what it sets and cite both. A part that takes effect later is named in
      `part_not_yet_effective` and is not in `text`; `not_yet_effective` means the whole text below does not apply yet on
      `requested_date`. `promulgated_wording` = no consolidated wording exists, the text is the promulgated one;
      `text_change_unconfirmed` (also in `get_czech_law_provision_history`) names dates where the text may have changed
@@ -147,7 +156,7 @@ These checks override "stop when the sources answer the question". Each applies 
      and scope rules ("ustanovení tohoto pododdílu", "nelze se odchýlit", "nepřihlíží se");
    - `get_czech_law_referring_provisions`: provisions of the same act and of other Czech acts in force that refer to this one
      (exceptions, special rules, "obdobně");
-   - `search_czech_law_in_act`: words or a preset (`lhuty`, `definice`, `odchylnost`) over the whole act or a range of
+   - `search_czech_law_in_act`: words or a preset (`lhuty`, `definice`, `odchylnost`, `sankce`, `povinnosti`) over the whole act or a range of
      paragraphs. This is how a negative statement is supported: "in the range of paragraphs searched the term occurs only in two of them, which you name";
    - `find_czech_law_definition`: the statutory definition of a term in the act and in the general definitions of the Civil and
      Labour Codes, with its scope (`tento_zakon`, `pro_ucely_§`, `obecne`, `neuvedeno`). A term defined only "for the
@@ -159,6 +168,10 @@ These checks override "stop when the sources answer the question". Each applies 
    For a timeline of a whole paragraph, `detail: "overview"` lists the dates, kinds of change and amending acts fast, with
    the dates on which to read the wording before and after each change; it is navigation only, so read that wording before relying on it.
    For the wording on one known date, read the provision directly.
+   For everything that changes ("what is new in this act from January", "what changed since our contract", "what does this amendment change"),
+   use `list_czech_law_changes`: with `act` all changed paragraphs of one act, without it all acts of the period, with `amending_act` one amendment.
+   State its total and how many you show, read the next pages while `has_more` is true, and call a list narrowed by `topic` a selection. A topic
+   search does not give a complete list of changes. When the tool is not available, `changes_ahead` in `find_czech_law_act` names the paragraphs of one act that are still to change; past changes and other acts are not in it.
    An amount or a deadline is computed, not estimated: `calculate_czech_statutory_interest_and_deadlines` returns statutory default interest, a deadline in days or
    months moved off weekends and Czech public holidays, and the income-tax filing deadlines, each with its legal basis and exceptions.
    The public holidays are those valid on the date the deadline falls on (from 1 January 1990; Good Friday only from 2016). Before
@@ -203,7 +216,8 @@ These checks override "stop when the sources answer the question". Each applies 
    administrative punishment (čl. 40 odst. 6 Listiny).
 8. **Case law** when the user asks for judicial interpretation or current authority, when the wording is open-textured,
    disputed or fact-sensitive, or when the outcome depends on how courts apply the rule:
-   - `find_czech_case_law_by_question`: legal sentences by exact terms (`terms`: stems such as "okamžit", "zrušen") and by meaning,
+   - `find_czech_case_law_by_question`: legal sentences by the words of the question and by meaning. Ask the whole question in `query`; `terms` (stems such as
+     "okamžit", "zrušen") only raise matching decisions, and `courts` belongs there only when the user names a court. `cjeu_match` adds CJEU decisions close to the question, apart from the Czech ones: read them when EU law may matter. Results are
      ordered first by how well the sentence matches the query and second by the weight of the decision (opinions,
      grand chamber, Sbírka, category A) and its citations per year of age, so a recent decision is not buried under an
      old one. The order is a ranking aid, not a statement of which decision is right. `[AI]` = model summary, not the
@@ -211,6 +225,9 @@ These checks override "stop when the sources answer the question". Each applies 
      fragment, do not quote it as the court's complete sentence. When no legal sentence is close enough to the question,
      the result is empty with `no_match_reason` (weak matches are not listed): rephrase with legal terms or search full texts. Its `next`, when the decisions cite provisions, names the provisions the first decisions found refer to (a recorded link, not proof that the decision applied them): read them (step 3), because
      a decision may predate a change of them (step 9);
+     For how case law developed, set `sort` to `oldest` or `newest` with `since` and `until`; `only_unifying` keeps grand-chamber, extended-chamber and plenary
+     decisions (in `search_czech_case_law` also without `query`, as a full list). A refused constitutional complaint (`constitutional_complaints`) does not confirm
+     a decision, and an upheld one means it was quashed only where the result says so.
    - `search_czech_case_law` when no legal sentence covers the topic (full anonymised texts; needs 2+ words, a court or a
      date). Every decision listed contains all the words searched, ordered by weight and citations per year of age,
      not by relevance. When no decision contains all the words of a longer query, the search requires fewer of them:
@@ -221,7 +238,8 @@ These checks override "stop when the sources answer the question". Each applies 
    - `find_czech_case_law_decision` when the docket number, ECLI or "R NN/YYYY" is known. `citation_status` is `found`, `ambiguous`
      (several decisions with that identifier, for example a corrective ruling: you choose) or
      `valid_format_not_in_corpus` (a well-formed identifier that the database does not hold: not proof that the
-     decision does not exist).
+     decision does not exist) or `found_text_not_published` (the decision exists and the database holds it, but its text is not
+     published here: say that it exists, with the court and date, and that you have not read it).
      A docket may have several decisions: `docket_decisions` lists them all, each with its own date, type, ECLI, weight and Sbírka,
      and the link carries the anchor of that decision. Relations and citing decisions are recorded against the main decision of the
      docket (`edges_shared_by_docket`), not against the others, so check in each citing text which decision it cites. A decision other
@@ -259,7 +277,8 @@ These checks override "stop when the sources answer the question". Each applies 
     is kept per paragraph, not per cited subsection) and `unknown` for `not_checked`. A `wording_check` state is not a fact about the law: the states `not_checked`,
     `no_later_amendment_recorded`, `text_not_verified` and `unknown` are not facts, and only `certainty: confirmed` is
     stated as a fact. It does not say which wording the decision applied; that depends on the period of
-    its facts and on the transitional provisions, so the steps above stay mandatory. `status`:
+    its facts and on the transitional provisions, so the steps above stay mandatory. Lists of decisions leave out the usual values
+    (`queried: false`, `change_in_force: true`, `change_kind: modified`, one amendment, `link_basis: text_parse`, `history_basis: refresh_run`). `status`:
     - `amended_after_decision`: the provision the question asks about was substantively changed (or repealed) after
       the decision date. `provisions` lists it (`provision_amended_after_decision`, `change_kind` `modified` or
       `repealed`, `change_effective_from`, `change_in_force`, `amended_by`, `decision_refers_to`, `queried`, and
@@ -377,10 +396,11 @@ there is more, read on before you conclude anything from the list or the text. T
 |---|---|
 | `read_czech_law_provision`, `read_czech_guidance`, `read_czech_explanatory_report` (with `provision`) | `offset` = the `nextOffset` of the previous response (a character position) |
 | `read_czech_explanatory_report` without `provision` (outline of the report) | `outline_offset` = `next_outline_offset` |
-| `get_czech_law_referring_provisions`, `get_czech_law_provision_history`, `find_czech_law_definition` | `offset` = `next_offset` while `has_more` is true |
+| `get_czech_law_referring_provisions`, `get_czech_law_provision_history`, `find_czech_law_definition`, `list_czech_law_changes` | `offset` = `next_offset` while `has_more` is true |
 | `get_czech_law_transitional_provisions` | `offset` = `page.next_offset` while `page.has_more` is true; same arguments otherwise |
 | `find_czech_explanatory_report` with `act` and no `provision` | `offset` = `nextOffset`; the result says how many reports there are in all |
-| `find_czech_case_law_by_question`, `search_czech_case_law`, `read_czech_case_law_passages`, `search_czech_law_in_act`, `find_czech_guidance`, `find_czech_law_provisions` | no `offset`: when `more_available` or `has_more` is true (`more_acts` in the warnings of `find_czech_law_provisions`), narrow the search (`courts`, `since`, `act`, a second word, `par_from` / `par_to`) or raise `limit` / `max_hits` / `max_acts` / `per_act`; a list that is only a selection is not the whole set |
+| `search_czech_law_in_act`, `find_czech_guidance` without `query`, `find_czech_law_act` with one `include`, `find_czech_case_law_by_question` and `search_czech_case_law` with `sort` or `only_unifying` | `offset` = `next_offset` while it is returned |
+| `find_czech_case_law_by_question`, `search_czech_case_law`, `read_czech_case_law_passages`, `find_czech_guidance`, `find_czech_law_provisions` otherwise | no `offset`: when `more_available` or `has_more` is true (`more_acts` in the warnings of `find_czech_law_provisions`), narrow the search (`courts`, `since`, `act`, a second word, `par_from` / `par_to`) or raise `limit` / `max_hits` / `max_acts` / `per_act`; a list that is only a selection is not the whole set |
 
 Pass the offset exactly as returned. An `offset_beyond_end` result means the offset is past the end of the text
 (`totalChars` gives its length), not that content is missing. A statement about a whole text, list or act (for
