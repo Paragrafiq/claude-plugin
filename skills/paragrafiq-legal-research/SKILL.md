@@ -394,7 +394,7 @@ there is more, read on before you conclude anything from the list or the text. T
 
 | Tool | Continue with |
 |---|---|
-| `read_czech_law_provision`, `read_czech_guidance`, `read_czech_explanatory_report` (with `provision`) | `offset` = the `nextOffset` of the previous response (a character position) |
+| `read_czech_law_provision`, `read_czech_guidance`, `read_czech_municipal_regulation`, `read_czech_explanatory_report` (with `provision`) | `offset` = the `nextOffset` of the previous response (a character position) |
 | `read_czech_explanatory_report` without `provision` (outline of the report) | `outline_offset` = `next_outline_offset` |
 | `get_czech_law_referring_provisions`, `get_czech_law_provision_history`, `find_czech_law_definition`, `list_czech_law_changes` | `offset` = `next_offset` while `has_more` is true |
 | `get_czech_law_transitional_provisions` | `offset` = `page.next_offset` while `page.has_more` is true; same arguments otherwise |
@@ -422,6 +422,13 @@ example "the act contains no exception") is made only after all parts were read 
   practice. It is administrative practice, not binding on courts or the public; check `status` and
   `effective_to`. `is_court_decision_copy` marks a court decision printed in an authority's handbook: the decision is the
   source, not the authority's view. `text_quality: damaged_diacritics_suspected` means the text may be garbled.
+
+## Municipal and regional regulations
+
+When the answer depends on the place (local fees, night quiet, alcohol, parking), ask which municipality it is unless the
+user said so, and read its regulation for the date of the facts with `find_czech_municipal_regulations` and
+`read_czech_municipal_regulation`, next to the statute. It binds only in the territory of its issuer, and an empty result
+does not mean that something is allowed.
 
 ## Question types → order of steps
 

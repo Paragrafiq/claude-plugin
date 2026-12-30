@@ -30,6 +30,10 @@ inputs may be omitted or `null`. How to continue a result that has more parts is
 - `find_czech_guidance`: optional `act`, `provision`, `query`, `issuer_id`, `as_of`, `since`, `until`, `status`, `sort`, `offset`, `limit` (`status`: `active`, `repealed`, `all`; without `query` and `act` it lists what an issuer published or ended in the period)
 - `read_czech_guidance`: required `doc_id`; optional `offset`
 
+## Municipal and regional regulations
+- `find_czech_municipal_regulations`: optional `municipality`, `district`, `topic`, `as_of`, `offset` (`district` when several municipalities share the name; without `topic` it lists all regulations of the municipality)
+- `read_czech_municipal_regulation`: required `code`; optional `as_of`, `parts`, `offset` (`code` is returned by the first tool)
+
 ## Calculation
 - `calculate_czech_statutory_interest_and_deadlines`: required `calculation`; optional `principal`, `dueDate`, `paidDate`, `asOfDate`, `startDate`, `months`, `days`, `taxYear`
 - `calculate_czech_delivery_and_deadline`: required `procedure`, `method`; optional `deliveredToBoxOn`, `loginOn`, `loginStatus`, `depositedOn`, `readyForPickupOn`, `pickedUpOn`, `pickupStatus`, `deliveryDate`, `documentType`, `substituteDeliveryExcluded`, `proceedingsStartedOn`, `periodValue`, `periodUnit`, `noShiftBasis`

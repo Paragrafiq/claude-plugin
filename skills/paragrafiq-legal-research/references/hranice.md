@@ -49,6 +49,8 @@ the matter.
 - Explanatory reports (`find_czech_explanatory_report`) and authority guidance (`find_czech_guidance`) cover only the documents in
   the database. A report describes the bill as submitted, not the changes made in Parliament; guidance is administrative
   practice, not law. A reason or an authority's view that was not found is not to be stated from memory.
+- Regulations of Czech municipalities and regions: only those in force or already announced; regulations repealed earlier are not in
+  the database.
 - A provision, act or decision that a search did not return is "not found in the database", not proof that it does
   not exist. State what was searched; the gaps above are the reason.
 
